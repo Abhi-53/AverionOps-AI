@@ -6,7 +6,7 @@ An AI-powered Enterprise Workforce Management Platform designed to streamline HR
 
 ## 🌐 Live Demo
 
-**Frontend:** https://YOUR-VERCEL-URL.vercel.app
+**Frontend:** https://averion-ops-4in3u3xtm-averion-ops.vercel.app
 
 **Backend API:** https://averionops-backend.onrender.com
 
