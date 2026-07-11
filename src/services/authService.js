@@ -1,6 +1,9 @@
 let accessToken = null;
 let onSessionExpiredCallback = null;
 
+const API_BASE =
+  import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 export const setSessionExpiredCallback = (cb) => {
   onSessionExpiredCallback = cb;
 };
@@ -27,7 +30,7 @@ export async function apiRequest(url, options = {}) {
   };
 
   try {
-    let response = await fetch(url, fetchOptions);
+    let response = await fetch(`${API_BASE}${url}`, fetchOptions);
 
     // If unauthorized, attempt to silent-refresh the access token
     if (response.status === 401 && !url.includes('/api/auth/refresh') && !url.includes('/api/auth/login')) {
@@ -37,7 +40,7 @@ export async function apiRequest(url, options = {}) {
       if (refreshSuccess) {
         // Retry original request with new token
         headers['Authorization'] = `Bearer ${accessToken}`;
-        response = await fetch(url, fetchOptions);
+        response = await fetch(`${API_BASE}${url}`, fetchOptions);
       } else {
         // If refresh fails, clear token and notify session expired
         accessToken = null;
@@ -54,7 +57,7 @@ export async function apiRequest(url, options = {}) {
       text = await response.text();
       data = text ? JSON.parse(text) : {};
     } catch (parseError) {
-      throw new Error(`Connection Error (Status: ${response.status}). Please verify that the backend server is running on port 5000.`);
+      throw new Error(`Connection Error (${response.status})`);
     }
 
     if (!response.ok) {
@@ -70,7 +73,7 @@ export async function apiRequest(url, options = {}) {
 // Silent Refresh helper
 async function attemptSilentRefresh() {
   try {
-    const res = await fetch('/api/auth/refresh', {
+    const res = await fetch(`${API_BASE}/api/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' }
     });
